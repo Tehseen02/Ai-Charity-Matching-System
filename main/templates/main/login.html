@@ -1,0 +1,188 @@
+{% extends "main/base.html" %}
+
+{% block title %}Login | AI Charity{% endblock %}
+
+{% block content %}
+
+<style>
+  /* ================= PAGE WRAPPER ================= */
+  .page-wrapper {
+    overflow: hidden;
+    position: relative;
+    min-height: 100vh; /* footer visibility */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(120deg, #0a0f24, #1a1f40);
+    font-family: "Poppins", sans-serif;
+    color: #fff;
+  }
+
+  /* ================= FLOATING SHAPES ================= */
+  .shape {
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.7;
+    animation: float 15s infinite alternate ease-in-out;
+    z-index: 0;
+  }
+
+  .shape1 { background: linear-gradient(45deg, #ff6ec4, #6e76ff); top: -50px; left: -50px; animation-delay: 0s; }
+  .shape2 { background: linear-gradient(45deg, #ffb400, #ff6ec4); bottom: -60px; right: -60px; animation-delay: 5s; }
+
+  @keyframes float {
+    0% { transform: translate(0px, 0px) rotate(0deg); }
+    50% { transform: translate(50px, 30px) rotate(45deg); }
+    100% { transform: translate(0px, 60px) rotate(90deg); }
+  }
+
+  /* ================= LOGIN CARD ================= */
+ 
+
+  .login-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 50px rgba(255,110,196,0.5);
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-50px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ================= FORM STYLING ================= */
+  .form-label { color: #ffffff; font-weight: 600; }
+  .form-control {
+    border-radius: 12px;
+    padding: 12px;
+    padding-right: 50px;
+    border: none;
+    background: rgba(255,255,255,0.95);
+    
+  }
+
+  .form-control:focus {
+    box-shadow: 0 0 15px rgba(110,118,255,0.5);
+    outline: none;
+  }
+
+  .password-wrapper { position: relative; }
+  .toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 20px;
+    color: #6e76ff;
+    transition: color 0.3s, transform 0.2s;
+  }
+
+  .toggle-password:hover { color: #ff6ec4; transform: translateY(-50%) scale(1.2); }
+
+  .btn-custom {
+    width: 100%;
+    background: linear-gradient(45deg, #ffb400, #ff6ec4, #6e76ff);
+    border: none;
+    padding: 13px;
+    border-radius: 30px;
+    font-weight: 700;
+    color: black;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn-custom:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px #ffb400;
+  }
+
+ 
+
+  a { color: #ffb400; font-weight: 600; transition: 0.3s; }
+  a:hover { color: #6e76ff; }
+
+  
+</style>
+
+<!-- DARK MODE BUTTON -->
+<button class="btn btn-sm btn-dark position-fixed" style="right:20px; top:20px;" id="darkToggle">🌙</button>
+
+<!-- PARTICLE BACKGROUND -->
+<div id="particles-js"></div>
+
+<div class="page-wrapper">
+
+  <div class="shape shape1"></div>
+  <div class="shape shape2"></div>
+
+  <div class="content-inner">
+    <div class="login-card">
+      <h2 class="text-center mb-4">Welcome Back</h2>
+
+      <form method="POST">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" required>
+        </div>
+
+        <div class="mb-3 password-wrapper">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" id="logPass" required>
+          <span class="toggle-password" onclick="togglePass(event, 'logPass')">👁️</span>
+        </div>
+
+        <button class="btn-custom">Login</button>
+
+        <p class="text-center mt-3">
+          Don’t have an account? <a href="{% url 'register' %}">Register</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================= SCRIPTS ================= -->
+<script src="https://cdn.jsdelivr.net/npm/particles.js"></script>
+<script>
+  // Dark Mode Toggle
+  document.getElementById("darkToggle").onclick = function () {
+    document.body.classList.toggle("dark-mode");
+  };
+
+  // Toggle Password
+  function togglePass(event, id) {
+    event.preventDefault();
+    const input = document.getElementById(id);
+    const cursor = input.selectionStart;
+    input.type = input.type === "password" ? "text" : "password";
+    input.setSelectionRange(cursor, cursor);
+    input.focus();
+  }
+
+  // ParticlesJS Background
+  particlesJS("particles-js", {
+    "particles": {
+      "number": { "value": 50 },
+      "color": { "value": ["#ff6ec4","#6e76ff","#ffb400"] },
+      "shape": { "type": "circle" },
+      "opacity": { "value": 0.3, "random": true },
+      "size": { "value": 4, "random": true },
+      "move": { "enable": true, "speed": 2, "direction": "none", "random": true, "straight": false, "bounce": false }
+    },
+    "interactivity": {
+      "events": {
+        "onhover": { "enable": true, "mode": "repulse" },
+        "onclick": { "enable": true, "mode": "push" }
+      }
+    }
+  });
+</script>
+
+{% endblock %}

@@ -1,0 +1,364 @@
+{% extends "main/base.html" %}
+{% load static %}
+{% block title %}{{ charity.name }} | AI Charity{% endblock %}
+
+{% block content %}
+<!-- LOTTIE SCRIPT -->
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+<style>
+:root{
+  --soft-card: rgba(255,255,255,0.92);
+  --muted: #4b5563;
+  --accent: #6e76ff;
+}
+
+/* PAGE LAYOUT */
+.page-hero {
+  position: relative;
+  min-height: 100vh;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  padding: 0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background: linear-gradient(180deg,#f7fbff,#f0f4ff);
+}
+.bg-layer {
+  position:absolute;
+  inset:0;
+  background-size: cover;
+  background-position: center;
+  filter: saturate(1.02) contrast(0.98);
+  opacity: 0;
+  transition: opacity .8s ease-out;
+  z-index:1;
+}
+.bg-overlay {
+  position:absolute;
+  inset:0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.8));
+  z-index:2;
+}
+
+/* container */
+.charity-wrap {
+  z-index:4;
+  width:100%;
+  max-width:1200px;
+  margin:auto;
+  display:grid;
+  grid-template-columns: 1fr 360px;
+  gap:28px;
+  padding: 28px;
+}
+@media (max-width:980px){ .charity-wrap{ grid-template-columns: 1fr; } }
+@media (max-width:480px){ .charity-wrap{ gap:16px; padding:12px; } }
+
+/* main card */
+.card {
+  background: var(--soft-card);
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 18px 50px rgba(15,23,42,0.06);
+  display:flex;
+  flex-direction:column;
+  height: 100%;
+  max-height: 85vh;
+  overflow-y:auto;
+}
+
+/* sidebar */
+.side-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,250,255,0.95));
+  border-radius:12px;
+  padding:14px;
+  box-shadow:0 10px 28px rgba(12,18,36,0.05);
+  height:100%;
+  max-height:85vh;
+  overflow-y:auto;
+}
+
+/* typography */
+.title { font-size: 2rem; font-weight:800; margin: 6px 0 8px; color:#0f172a; }
+.subtitle { color:var(--muted); margin:0 0 14px; }
+.desc { color:#111827; line-height:1.6; font-size:1rem; }
+
+/* meta chips */
+.meta-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+.info {
+  background:white;
+  padding:8px 10px;
+  border-radius:10px;
+  box-shadow:0 8px 18px rgba(12,18,36,0.04);
+  color:#374151;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.info.missing { color:#9ca3af; font-style:italic; cursor:help; }
+
+/* controls */
+.controls { margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; }
+.visit { background: linear-gradient(90deg,var(--accent), #9da7ff); color:white; padding:9px 14px; border-radius:10px; text-decoration:none; font-weight:700; }
+.donate-btn { background: #6e76ff; color:white; padding:9px 14px; border-radius:10px; text-decoration:none; font-weight:700; }
+.download { background: transparent; border:1px solid rgba(8,20,40,0.12); padding:9px 12px; border-radius:10px; }
+
+/* metrics */
+.metrics { display:flex; gap:12px; margin-top:16px; flex-wrap:wrap; }
+.metric {
+  background:#fff; padding:12px 14px; border-radius:10px; min-width:120px; text-align:center;
+  box-shadow:0 10px 26px rgba(15,25,45,0.06);
+}
+.metric .num { font-size:1.25rem; font-weight:800; color:#0f172a; }
+
+/* related section */
+.related { margin-top:20px; }
+.related-row {
+  display:flex;
+  gap:16px;
+  overflow-x:auto;
+  padding-bottom:12px;
+  scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;
+}
+.related-card-upgraded {
+  min-width:240px;
+  scroll-snap-align:start;
+  background:white;
+  padding:16px;
+  border-radius:14px;
+  box-shadow:0 12px 30px rgba(0,0,0,0.06);
+  text-decoration:none;
+  color:#000;
+  transition:transform .25s ease, box-shadow .25s ease;
+}
+
+/* lottie */
+.lottie-wrap {
+  height:220px;
+  border-radius:10px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(180deg,#fff,#fbfdff);
+  margin-bottom:12px;
+}
+.lottie-mini {
+  height:70px;
+  width:70px;
+  margin-bottom:6px;
+  animation: miniBounce 2.4s ease-in-out infinite;
+}
+
+/* bounce */
+@keyframes miniBounce {
+  0%,100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.03); }
+}
+
+/* small helpers */
+.small-muted { font-size:13px; color:var(--muted); margin-top:6px; }
+</style>
+
+<section class="page-hero" id="pageHero">
+  <div id="bgLayer" class="bg-layer"></div>
+  <div class="bg-overlay"></div>
+
+  <div class="charity-wrap" role="main">
+
+    <!-- LEFT -->
+    <article class="card">
+
+      <a href="{% url 'search_charities' %}" style="text-decoration:none; color:var(--muted); font-weight:700;">← Back to Explore</a>
+
+      <h1 class="title">{{ charity.name }}</h1>
+      <p class="subtitle"><strong>Causes:</strong>
+        {% if charity.causes %}{{ charity.causes|join:", " }}{% else %}N/A{% endif %}
+      </p>
+      <p class="desc">{{ charity.description }}</p>
+
+      <div class="meta-row">
+        <div class="info {% if not charity.location %}missing{% endif %}">📍 {{ charity.location|default:"Global" }}</div>
+        {% if charity.website %}
+        <div class="info"><span>🌐</span> {{ charity.website|cut:"https://"|cut:"http://" }}</div>
+        {% endif %}
+      </div>
+
+      <!-- CONTROLS: WEBSITE / DONATE / RECEIPT -->
+      <div class="controls">
+        {% if charity.website %}
+          <a class="visit" href="{{ charity.website }}" target="_blank">Visit Website</a>
+        {% endif %}
+
+        <!-- DONATE BUTTON: Updated logic -->
+        {% if user.is_authenticated %}
+          <a class="donate-btn" href="{% url 'donate' charity.id %}">Donate</a>
+        {% else %}
+          <a class="donate-btn" href="{% url 'login' %}?next={% url 'donate' charity.id %}">Donate</a>
+        {% endif %}
+
+        {% if user_donation %}
+          <a class="download" href="{% url 'download_receipt' user_donation.id %}">Download Latest Receipt</a>
+        {% endif %}
+      </div>
+
+      <!-- METRICS -->
+      <div class="metrics">
+        <div class="metric">
+          <div class="num" id="totalReceived">₹0</div>
+          <div class="small-muted">Total Received</div>
+        </div>
+        <div class="metric">
+          <div class="num" id="donationsCount">0</div>
+          <div class="small-muted">Donations</div>
+        </div>
+        <div class="metric">
+          <div class="num" id="uniqueDonors">0</div>
+          <div class="small-muted">Unique Donors</div>
+        </div>
+      </div>
+
+      <!-- RELATED CHARITIES -->
+      <div class="related" style="margin-top:30px;">
+        <h3 style="font-size:1.4rem; font-weight:800; margin-bottom:12px;">Related Charities</h3>
+
+        {% if related_charities %}
+          <div class="related-row">
+            {% for rc in related_charities %}
+              <a href="{% url 'charity_detail' rc.id %}" class="related-card-upgraded"
+                 onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 16px 34px rgba(0,0,0,0.12)'"
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 12px 30px rgba(0,0,0,0.06)'">
+
+                <div style="width:100%; height:130px; border-radius:10px; background:#f2f4ff; display:flex; justify-content:center; align-items:center; font-size:42px; font-weight:800; color:#6e76ff; margin-bottom:12px;">
+                  {% if rc.image %}
+                    <img src="{{ rc.image.url }}" style="width:100%; height:100%; object-fit:cover; border-radius:10px;" alt="{{ rc.name }}">
+                  {% else %}
+                    {{ rc.name|slice:":1" }}
+                  {% endif %}
+                </div>
+
+                <h4 style="font-size:1.1rem; font-weight:700; margin-bottom:6px;">{{ rc.name }}</h4>
+                <p style="font-size:14px; color:#4b5563; line-height:1.4;">{{ rc.description|truncatechars:100 }}</p>
+
+                <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px;">
+                  {% if rc.causes.all %}
+                    {% for cause in rc.causes.all %}
+                      <span style="background:#eef2ff; color:#4f46e5; padding:4px 8px; font-size:12px; border-radius:8px; font-weight:600;">
+                        {{ cause.name }}
+                      </span>
+                    {% endfor %}
+                  {% else %}
+                    <span style="background:#f3f4f6; color:#9ca3af; padding:4px 8px; font-size:12px; border-radius:8px; font-weight:600;">No causes</span>
+                  {% endif %}
+                </div>
+
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="small-muted">No related charities found.</div>
+        {% endif %}
+      </div>
+
+    </article>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="side-card">
+
+      <div style="display:flex; gap:12px; align-items:center; margin-bottom:10px;">
+        <div style="width:56px; height:56px; border-radius:10px; background:#fff; display:flex; justify-content:center; align-items:center; font-weight:800;">
+          {{ charity.name|slice:":1" }}
+        </div>
+        <div>
+          <div style="font-weight:800;">{{ charity.name }}</div>
+          <div class="small-muted" style="opacity:0.8;">📍 {{ charity.location|default:"Global" }}</div>
+        </div>
+      </div>
+
+      <div class="lottie-wrap">
+        <lottie-player src="https://assets9.lottiefiles.com/packages/lf20_puciaact.json"
+                       background="transparent" speed="1" loop autoplay></lottie-player>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px; align-items:center; margin-top:6px;">
+        <lottie-player class="lottie-mini"
+                       src="https://assets9.lottiefiles.com/packages/lf20_6ay8xwkk.json"
+                       background="transparent" speed="1" loop autoplay></lottie-player>
+
+        <div class="info" style="width:100%; justify-content:flex-start;">
+          <strong>Impact:</strong>&nbsp; {{ charity.impact_summary|default:"Community support" }}
+        </div>
+
+        <div class="info" style="width:100%; justify-content:flex-start;">
+          <strong>Contact:</strong>&nbsp; {{ charity.contact|default:"N/A" }}
+        </div>
+
+      </div>
+
+    </aside>
+
+  </div>
+</section>
+
+<!-- BACKGROUND & COUNTERS -->
+<script>
+const causes = {{ charity.causes|default:"[]"|safe }};
+
+(function(){
+  const bgLayer = document.getElementById("bgLayer");
+  const causeMap = {
+    "education": "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=2000",
+    "health": "https://images.unsplash.com/photo-1582719478250-5b7f0c2d5d7d?w=2000",
+    "environment": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=2000",
+    "default": "https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?w=2000"
+  };
+
+  let chosen = causeMap.default;
+  if (causes && causes.length) {
+    const first = String(causes[0]).toLowerCase();
+    if (first.includes("education")) chosen = causeMap.education;
+    else if (first.includes("health")) chosen = causeMap.health;
+    else if (first.includes("environment")) chosen = causeMap.environment;
+  }
+
+  const img = new Image();
+  img.onload = () => { bgLayer.style.opacity = "1"; };
+  img.src = chosen;
+  bgLayer.style.backgroundImage = `url('${chosen}')`;
+})();
+
+function animateValue(element, start, end, duration = 1000, prefix = "") {
+  if (!element) return;
+  end = Number(end) || 0;
+  start = Number(start) || 0;
+  const range = end - start;
+
+  function easeOutQuad(t){ return t*(2 - t); }
+
+  let startTime = null;
+  function step(timestamp){
+    if (!startTime) startTime = timestamp;
+    const elapsed = timestamp - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = easeOutQuad(progress);
+    const value = Math.floor(start + range * eased);
+    element.textContent = prefix + value.toLocaleString();
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+  animateValue(document.getElementById("totalReceived"), 0, {{ total_received|default:0 }}, 1200, "₹");
+  animateValue(document.getElementById("donationsCount"), 0, {{ donation_count|default:0 }}, 1000, "");
+  animateValue(document.getElementById("uniqueDonors"), 0, {{ unique_donors|default:0 }}, 1000, "");
+});
+</script>
+
+{% endblock %}

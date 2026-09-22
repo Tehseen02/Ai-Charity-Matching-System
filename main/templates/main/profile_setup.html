@@ -1,0 +1,446 @@
+{% extends "main/base.html" %}
+
+{% block title %}Profile Setup | AI Charity{% endblock %}
+
+{% block content %}
+
+<!-- AOS + Lottie (optional visual polish) -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.7.6/lottie.min.js" defer></script>
+
+<style>
+  /* ---------------- PAGE BASE ---------------- */
+  :root{
+    --bg-1: #070b24;
+    --neon-a: #ff4fa7; /* pink */
+    --neon-b: #4acaff; /* cyan */
+    --neon-c: #7b5bff; /* purple */
+    --glass: rgba(255,255,255,0.05);
+  }
+
+  body {
+    background: linear-gradient(180deg, var(--bg-1) 0%, #0d153a 100%);
+    font-family: 'Poppins', sans-serif;
+    color: #e6eef8;
+    -webkit-font-smoothing:antialiased;
+    overflow-x: hidden;
+    transition: background .3s, color .3s;
+  }
+
+  /* LIGHT MODE */
+  body.light-mode {
+    --bg-1: #f0f4f8;
+    --neon-a: #ff4fa7;
+    --neon-b: #4acaff;
+    --neon-c: #7b5bff;
+    color: #020818;
+    background: linear-gradient(180deg, #f0f4f8 0%, #d9e2f0 100%);
+  }
+
+  /* THEME TOGGLE BUTTON */
+  .theme-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    background: linear-gradient(90deg, var(--neon-a), var(--neon-b));
+    border: none;
+    border-radius: 24px;
+    color: #fff;
+    font-weight: 700;
+    padding: 8px 16px;
+    cursor: pointer;
+    z-index: 1000;
+    box-shadow: 0 6px 18px rgba(74,202,255,0.14);
+    transition: transform .14s, box-shadow .14s;
+  }
+  .theme-toggle:hover { transform: translateY(-2px) scale(1.02); }
+
+  /* ---------------- HERO / WRAPPER ---------------- */
+  .neon-wrapper {
+    max-width: 1100px;
+    margin: 48px auto;
+    padding: 36px;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  /* ---------------- LEFT: FORM CARD ---------------- */
+  .neon-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    border-radius: 16px;
+    padding: 28px;
+    border: 1px solid rgba(255,255,255,0.06);
+    box-shadow: 0 10px 40px rgba(12,18,40,0.6), 0 0 40px rgba(74,202,255,0.03);
+    backdrop-filter: blur(10px) saturate(120%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .neon-card::before{
+    content:"";
+    position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(600px 200px at -10% -10%, rgba(74,202,255,0.06), transparent),
+      radial-gradient(400px 160px at 110% 110%, rgba(255,79,167,0.05), transparent);
+    pointer-events:none;
+  }
+
+  .neon-title {
+    position: relative; z-index:2;
+    font-size: 26px; font-weight: 700;
+    color: white;
+    margin-bottom: 6px;
+    text-shadow: 0 4px 28px rgba(74,202,255,0.06);
+  }
+  .neon-sub {
+    font-size: 13px; color: #bcd7ff; margin-bottom: 18px;
+  }
+
+  label { display:block; margin-top:12px; font-weight:600; color:#dbeeff; z-index:2; }
+  .form-control, select {
+    width:100%; padding:12px 14px; margin-top:8px;
+    border-radius:12px; border:1px solid rgba(255,255,255,0.05);
+    background: rgba(255,255,255,0.02); color: #eaf6ff; font-size:15px;
+    outline: none; transition: box-shadow .18s, transform .12s;
+    position: relative; z-index:2;
+  }
+  .form-control:focus, select:focus {
+    box-shadow: 0 0 18px rgba(74,202,255,0.14), 0 0 32px rgba(123,91,255,0.06);
+    transform: translateY(-2px);
+  }
+
+  /* ---------------- PROFILE PROGRESS CHECKLIST ---------------- */
+  .profile-progress {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .progress-step {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.05);
+    color: #bcd7ff;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .progress-step.completed {
+    background: linear-gradient(90deg, var(--neon-a), var(--neon-b));
+    color: #020818;
+  }
+
+  /* ---------------- CAUSES: GRID BUTTONS ---------------- */
+  .causes-grid {
+    display:grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr));
+    gap:10px; margin-top:10px; z-index:2;
+  }
+
+  .cause-pill {
+    padding:10px 12px; border-radius:12px;
+    background: rgba(255,255,255,0.03); color: #cfefff; font-weight:600;
+    border:1px solid rgba(255,255,255,0.03);
+    cursor:pointer; display:flex; align-items:center; justify-content:space-between;
+    gap:8px; transition: all .18s;
+  }
+  .cause-pill:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 8px 28px rgba(74,202,255,0.04); }
+  .cause-pill.selected {
+    background: linear-gradient(90deg, rgba(74,202,255,0.12), rgba(255,79,167,0.08));
+    border: 1px solid rgba(74,202,255,0.35);
+    box-shadow: 0 8px 36px rgba(74,202,255,0.12), inset 0 -2px 8px rgba(0,0,0,0.12);
+  }
+  .pill-check { width:18px; height:18px; border-radius:4px; display:inline-block; border:1px solid rgba(255,255,255,0.06); background:transparent; }
+  .pill-check.on { background:linear-gradient(90deg,var(--neon-b),var(--neon-a)); box-shadow:0 4px 18px rgba(74,202,255,0.14); }
+
+  /* ---------------- ERROR MESSAGE ---------------- */
+  .error-msg {
+    color: #ff4d4d;
+    font-weight: 600;
+    font-size: 13px;
+    margin-top: 6px;
+    display: none;
+  }
+
+  /* ---------------- SLIDER (BUBBLE) ---------------- */
+  .slider-row { margin-top:12px; position:relative; z-index:2; }
+  .range {
+    -webkit-appearance:none; width:100%; height:8px; border-radius:10px; background:linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+    outline:none;
+  }
+  .range::-webkit-slider-thumb { -webkit-appearance:none; width:20px; height:20px; border-radius:50%; background:var(--neon-b); box-shadow:0 6px 18px rgba(74,202,255,0.16); cursor:pointer; }
+  .bubble {
+    position:absolute; top:-36px; left:0; transform:translateX(-50%);
+    background: linear-gradient(90deg,var(--neon-a),var(--neon-b)); color:#020818; padding:8px 10px; border-radius:12px; font-weight:700; font-size:13px;
+    box-shadow: 0 8px 28px rgba(123,91,255,0.08);
+    white-space:nowrap;
+  }
+
+  /* ---------------- SUBMIT ---------------- */
+  .btn-neon {
+    margin-top:16px; width:100%; padding:12px; border-radius:12px;
+    font-weight:800; border:none; cursor:pointer;
+    background: linear-gradient(90deg, var(--neon-a), var(--neon-b), var(--neon-c));
+    color:#021; font-size:16px;
+    box-shadow: 0 10px 40px rgba(123,91,255,0.12), 0 0 30px rgba(74,202,255,0.06);
+    transition: transform .14s, box-shadow .14s;
+  }
+  .btn-neon:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 18px 60px rgba(74,202,255,0.18); }
+
+  /* ---------------- RIGHT: PREVIEW / VISUAL ---------------- */
+  .preview-panel {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px; padding:18px; text-align:center; border:1px solid rgba(255,255,255,0.04);
+    height:100%; position:relative; overflow:hidden;
+  }
+
+  .preview-title { font-weight:700; font-size:16px; color:#dff6ff; margin-bottom:8px; }
+  .preview-sub { color:#9fcfff; font-size:13px; margin-bottom:14px; }
+
+  .match-badge {
+    width:120px; margin:12px auto 6px; padding:14px; border-radius:12px;
+    background:linear-gradient(90deg, rgba(74,202,255,0.08), rgba(255,79,167,0.05));
+    border:1px solid rgba(74,202,255,0.18);
+    box-shadow:0 12px 34px rgba(74,202,255,0.06);
+    font-weight:800; color:white; font-size:20px;
+  }
+
+  .preview-list { margin-top:10px; display:flex; flex-direction:column; gap:10px; }
+  .preview-item {
+    padding:10px; border-radius:10px; background: rgba(255,255,255,0.02); text-align:left;
+    display:flex; justify-content:space-between; align-items:center; gap:10px; font-weight:600;
+  }
+  .preview-item small { color:#bfeaff; font-weight:700; }
+
+  /* ---------------- MICRO ANIMATIONS ---------------- */
+  .glow-line { position:absolute; left:-30%; top:40%; width:160%; height:2px; background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(74,202,255,0.12), rgba(255,255,255,0.02)); transform:rotate(-3deg); filter:blur(12px); z-index:1; }
+
+  /* RESPONSIVE */
+  @media (max-width: 980px){
+    .neon-wrapper { grid-template-columns: 1fr; padding:18px; }
+    .preview-panel { order: -1; margin-bottom:14px; height:auto; }
+    .bubble { top:-32px; font-size:12px; padding:6px 8px; }
+  }
+
+  @media (max-width: 480px){
+    .neon-card { padding:18px; }
+    .preview-title { font-size:14px; }
+    .preview-sub { font-size:12px; }
+    .match-badge { font-size:18px; padding:12px; width:100px; }
+    .preview-item { font-size:14px; padding:8px; }
+  }
+</style>
+
+<!-- Theme toggle button -->
+<button class="theme-toggle" id="themeToggle">Light / Dark</button>
+
+<div class="neon-wrapper" data-aos="fade-up">
+
+  <!-- LEFT: FORM -->
+  <div class="neon-card" data-aos="fade-right">
+
+    <div class="neon-title">Profile Setup — Customize Your Charity Preferences</div>
+    <div class="neon-sub">Select causes, donation settings, and see a sample preview of recommended charities.</div>
+
+    <!-- PROGRESS CHECKLIST -->
+    <div class="profile-progress" id="profileProgress">
+      <div class="progress-step" id="stepDonation">Donation Type</div>
+      <div class="progress-step" id="stepCauses">Causes</div>
+      <div class="progress-step" id="stepBudget">Budget</div>
+      <div class="progress-step" id="stepLocation">Location</div>
+    </div>
+
+    <form method="POST" action="{% url 'profile_setup' %}" id="profileForm">
+      {% csrf_token %}
+
+      <!-- Donation Type -->
+      <label for="donation_type">Preferred Donation Type</label>
+      <select id="donation_type" name="donation_type" class="form-control" aria-label="Select Donation Type">
+        <option value="">Select...</option>
+        <option value="One-Time Donation" {% if profile and profile.donation_type == "One-Time Donation" %}selected{% endif %}>One-Time Donation</option>
+        <option value="Monthly Donation" {% if profile and profile.donation_type == "Monthly Donation" %}selected{% endif %}>Monthly Donation</option>
+        <option value="Quarterly Donation" {% if profile and profile.donation_type == "Quarterly Donation" %}selected{% endif %}>Quarterly Donation</option>
+      </select>
+
+      <!-- Budget Slider -->
+      <label for="budget">Preferred Budget (₹)</label>
+      <div class="slider-row">
+        <input type="range" id="budget" name="budget" class="range" min="10" max="200000" step="10" value="{{ profile.budget|default:100 }}" aria-valuemin="10" aria-valuemax="200000" aria-valuenow="{{ profile.budget|default:100 }}">
+        <div class="bubble" id="budgetBubble"> ₹{{ profile.budget|default:"100" }} </div>
+      </div>
+
+      <!-- Location -->
+      <label for="location">Location Preference (optional)</label>
+      <input type="text" id="location" name="location" class="form-control" placeholder="City, Country" value="{{ profile.location|default:'' }}" aria-label="Location">
+
+      <!-- Causes -->
+      <div class="error-msg" id="causeError">Please select at least one cause.</div>
+      <label>Causes You Care About (choose at least 1)</label>
+      <div class="causes-grid" id="causesGrid">
+        {% for c in causes %}
+          <div class="cause-pill {% if profile and c in profile.causes %}selected{% endif %}" data-value="{{ c }}" role="checkbox" aria-checked="{% if profile and c in profile.causes %}true{% else %}false{% endif %}">
+            <span>{{ c }}</span>
+            <span class="pill-check {% if profile and c in profile.causes %}on{% endif %}"></span>
+            <input type="checkbox" name="causes" value="{{ c }}" style="display:none;" {% if profile and c in profile.causes %}checked{% endif %}>
+          </div>
+        {% endfor %}
+      </div>
+
+      <button type="submit" class="btn-neon">Save Preferences & Go to Dashboard</button>
+    </form>
+
+    <div class="glow-line" aria-hidden="true"></div>
+  </div>
+
+  <!-- RIGHT: PREVIEW / SAMPLE MATCH -->
+  <div class="preview-panel" data-aos="fade-left">
+    <div style="display:flex; align-items:center; justify-content:center; gap:10px;">
+      <div id="lottiePreview" style="width:92px; height:92px;"></div>
+      <div style="text-align:left;">
+        <div class="preview-title">Hi {{ user.first_name|default:"User" }}, Sample Charity Preview</div>
+        <div class="preview-sub">See example top matches update as you adjust preferences</div>
+      </div>
+    </div>
+
+    <div class="match-badge" id="matchBadge">Top Match: 92%</div>
+
+    <div class="preview-list" id="previewList">
+      <div class="preview-item"><span>Green Earth Foundation</span><small>91%</small></div>
+      <div class="preview-item"><span>Health for All</span><small>88%</small></div>
+      <div class="preview-item"><span>Educate Kids</span><small>84%</small></div>
+    </div>
+
+    <div style="margin-top:14px; color:#aee8ff; font-size:13px;">
+      Tip: Save preferences to generate full recommendations on your Dashboard.
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+
+  AOS.init({ once: true, duration: 700 });
+
+  // Lottie animation
+  try {
+    lottie.loadAnimation({
+      container: document.getElementById('lottiePreview'),
+      renderer: 'svg',
+      loop: true,
+      autoplay: true,
+      path: 'https://assets5.lottiefiles.com/packages/lf20_tfb3estd.json'
+    });
+  } catch(e){ }
+
+  // Theme toggle
+  const themeBtn = document.getElementById('themeToggle');
+  themeBtn.addEventListener('click', function(){
+    document.body.classList.toggle('light-mode');
+  });
+
+  // BUDGET SLIDER & BUBBLE
+  const budget = document.getElementById('budget');
+  const bubble = document.getElementById('budgetBubble');
+  function updateBubble(){
+    const val = Number(budget.value).toLocaleString('en-IN');
+    bubble.innerText = '₹' + val;
+    budget.setAttribute('aria-valuenow', budget.value);
+    const min = Number(budget.min), max = Number(budget.max);
+    const percent = (budget.value - min) / (max - min);
+    const offset = 12;
+    bubble.style.left = `calc(${percent * 100}% - ${offset}px)`;
+    updateProgress();
+  }
+  budget.addEventListener('input', updateBubble);
+  updateBubble();
+
+  // CAUSES SELECTION
+  const pills = document.querySelectorAll('.cause-pill');
+  const causeError = document.getElementById('causeError');
+  pills.forEach(p => {
+    p.addEventListener('click', () => {
+      const cb = p.querySelector('input[type="checkbox"]');
+      cb.checked = !cb.checked;
+      p.classList.toggle('selected', cb.checked);
+      p.querySelector('.pill-check').classList.toggle('on', cb.checked);
+      p.setAttribute('aria-checked', cb.checked ? 'true':'false');
+      causeError.style.display = 'none';
+      updatePreview();
+      updateProgress();
+    });
+  });
+
+  // LIVE PREVIEW SIMULATION
+  function updatePreview(){
+    const donationType = document.getElementById('donation_type').value || '';
+    const selectedCauses = Array.from(document.querySelectorAll('.cause-pill input[type="checkbox"]:checked')).map(i => i.value);
+    const budgetVal = Number(document.getElementById('budget').value);
+
+    let base = 60;
+    if(selectedCauses.length >= 3) base += 12;
+    if(donationType.toLowerCase().includes('monthly')) base += 10;
+    if(budgetVal >= 5000) base += 8;
+
+    const sample = [
+      {name:'Green Earth Foundation', score: Math.min(99, base + 10 + (selectedCauses.includes('Environment')?8:0))},
+      {name:'Health for All', score: Math.min(99, base + 5 + (selectedCauses.includes('Health')?8:0))},
+      {name:'Educate Kids', score: Math.min(99, base - 2 + (selectedCauses.includes('Education')?10:0))},
+      {name:'Animal Aid Network', score: Math.min(99, base - 1 + (selectedCauses.includes('Animals')?12:0))}
+    ];
+    sample.sort((a,b)=>b.score-a.score);
+    const top = sample.slice(0,3);
+
+    document.getElementById('matchBadge').innerText = `Top Match: ${top[0].score}%`;
+
+    const previewList = document.getElementById('previewList');
+    previewList.innerHTML = '';
+    top.forEach(it=>{
+      const el = document.createElement('div');
+      el.className = 'preview-item';
+      el.innerHTML = `<span>${it.name}</span><small>${it.score}%</small>`;
+      previewList.appendChild(el);
+    });
+  }
+  document.getElementById('donation_type').addEventListener('change', function(){
+    updatePreview();
+    updateProgress();
+  });
+  updatePreview();
+
+  // Validate at least 1 cause
+  const form = document.getElementById('profileForm');
+  form.addEventListener('submit', function(ev){
+    const checked = document.querySelectorAll('.cause-pill input[type="checkbox"]:checked');
+    if(checked.length === 0){
+      ev.preventDefault();
+      causeError.style.display = 'block';
+      return false;
+    }
+  });
+
+  // PROFILE PROGRESS UPDATE
+  function updateProgress(){
+    const donation = document.getElementById('donation_type').value;
+    const causes = document.querySelectorAll('.cause-pill input[type="checkbox"]:checked').length;
+    const budgetVal = Number(document.getElementById('budget').value);
+    const location = document.getElementById('location').value;
+
+    document.getElementById('stepDonation').classList.toggle('completed', donation!=='');
+    document.getElementById('stepCauses').classList.toggle('completed', causes>0);
+    document.getElementById('stepBudget').classList.toggle('completed', budgetVal>0);
+    document.getElementById('stepLocation').classList.toggle('completed', location.trim()!=='');
+  }
+
+  // Update progress on location change
+  document.getElementById('location').addEventListener('input', updateProgress);
+  updateProgress();
+
+});
+</script>
+
+{% endblock %}

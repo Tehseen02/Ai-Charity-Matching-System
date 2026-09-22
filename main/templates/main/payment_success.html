@@ -1,0 +1,199 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}Donation Success | {{ donation.charity.name }}{% endblock %}
+
+{% block content %}
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js" defer></script>
+
+<style>
+/* ================= BACKGROUND ================= */
+.success-bg {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    background: linear-gradient(135deg,#eef2ff,#e0f7ff);
+    position: relative;
+    overflow: hidden;
+}
+
+/* ================= CARD ================= */
+.success-card {
+    max-width: 600px;
+    width: 100%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.85));
+    padding: 36px;
+    border-radius: 22px;
+    box-shadow: 0 30px 70px rgba(124,58,237,0.15);
+    text-align: center;
+    z-index: 2;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 0.8s ease;
+}
+.success-card.show { opacity:1; transform:none; }
+
+/* ================= BADGE ================= */
+.success-badge {
+    width:120px;height:120px;margin:auto;
+    background:linear-gradient(135deg,#7c3aed,#4f46e5);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 12px 40px rgba(124,58,237,0.4);
+    animation:pulse 1.6s infinite;
+}
+@keyframes pulse {50%{transform:scale(1.15)}}
+.success-badge svg {fill:white;width:64px}
+
+/* ================= TEXT ================= */
+.success-title {font-size:26px;font-weight:800;color:#6d28d9;margin-top:16px}
+.success-subtitle {color:#475569;margin:8px 0 24px}
+
+/* ================= INFO ================= */
+.donation-info {
+    background: rgba(124,58,237,0.07);
+    padding: 20px;
+    border-radius: 16px;
+    font-weight:700;
+    color:#6d28d9;
+    margin-bottom:24px;
+}
+
+/* ================= AMOUNT COUNT ================= */
+.amount-count {
+    font-size:32px;
+    font-weight:900;
+    color:#4f46e5;
+}
+
+/* ================= BUTTONS ================= */
+.cta-row {display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+.cta-btn {
+    padding:12px 22px;
+    border-radius:14px;
+    font-weight:700;
+    background:linear-gradient(90deg,#7c3aed,#4f46e5);
+    color:white;
+    border:none;
+    cursor:pointer;
+    transition:.25s;
+    box-shadow:0 12px 30px rgba(124,58,237,0.3);
+}
+.cta-btn:hover {transform:scale(1.07)}
+
+/* ================= RECEIPT BUTTON ================= */
+.receipt-btn {
+    background:linear-gradient(90deg,#10b981,#059669);
+}
+.receipt-btn:hover {box-shadow:0 0 25px rgba(16,185,129,.6)}
+
+/* ================= CONFETTI ================= */
+.confetti {
+    position:absolute;
+    width:8px;height:8px;
+    animation:fall linear forwards;
+}
+@keyframes fall {
+    to {transform:translateY(800px) rotate(360deg);opacity:0}
+}
+
+/* ================= FIREWORKS ================= */
+canvas {
+    position:absolute;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+}
+</style>
+
+<div class="success-bg">
+<canvas id="fireworks"></canvas>
+
+<div class="success-card" id="successCard">
+
+    <div class="success-badge">
+        <svg viewBox="0 0 24 24">
+            <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.2 14.3l-4.5-4.5 1.7-1.7 2.8 2.8 6.3-6.3 1.7 1.7-8 8z"/>
+        </svg>
+    </div>
+
+    <div class="success-title">Your generosity makes the world brighter ✨</div>
+    <div class="success-subtitle">Donation successfully received</div>
+
+    <div class="donation-info">
+        <div class="amount-count">₹<span id="countAmount">0</span></div>
+        Method: {{ donation.payment_method|capfirst }}<br>
+        Receipt sent to: {{ donation.email }}
+    </div>
+
+    <lottie-player src="https://lottie.host/5a6c4f9d-4a2c-4f44-82f6-9d0c24b7d0aa/7v0CkJnA3i.json"
+        background="transparent" speed="1" loop autoplay></lottie-player>
+
+    <div class="cta-row">
+        <a href="{% url 'dashboard' %}" class="cta-btn">Dashboard</a>
+
+        <a href="{% url 'download_receipt' donation.id %}"
+           class="cta-btn receipt-btn">
+           Download Receipt
+        </a>
+
+        <a target="_blank"
+           href="https://wa.me/?text=I%20just%20donated%20₹{{ donation.amount }}%20to%20{{ donation.charity.name }}%20❤️"
+           class="cta-btn">
+           Share on WhatsApp
+        </a>
+
+        <a href="{% url 'donate' donation.charity.id %}" class="cta-btn">
+           Donate Again
+        </a>
+    </div>
+
+</div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+
+/* SHOW CARD */
+document.getElementById("successCard").classList.add("show");
+
+/* COUNT ANIMATION */
+let target={{ donation.amount }};
+let el=document.getElementById("countAmount");
+let cur=0;
+let step=Math.max(1,target/40);
+let i=setInterval(()=>{
+  cur+=step;
+  if(cur>=target){cur=target;clearInterval(i);}
+  el.textContent=Math.floor(cur);
+},20);
+
+/* CONFETTI */
+const colors=["#7c3aed","#4f46e5","#ec4899","#10b981","#facc15"];
+for(let i=0;i<80;i++){
+ let c=document.createElement("div");
+ c.className="confetti";
+ c.style.left=Math.random()*100+"%";
+ c.style.background=colors[Math.floor(Math.random()*colors.length)];
+ c.style.animationDuration=3+Math.random()*2+"s";
+ document.querySelector(".success-bg").appendChild(c);
+}
+
+/* FIREWORKS */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth; canvas.height=innerHeight;
+for(let i=0;i<15;i++){
+ let x=Math.random()*canvas.width;
+ let y=Math.random()*canvas.height/2;
+ for(let p=0;p<40;p++){
+   ctx.fillStyle=colors[p%colors.length];
+   ctx.fillRect(x+Math.random()*60-30,y+Math.random()*60-30,4,4);
+ }
+}
+});
+</script>
+{% endblock %}

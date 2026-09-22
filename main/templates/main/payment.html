@@ -1,0 +1,20 @@
+{% extends "main/base.html" %}
+{% block title %}Processing Payment{% endblock %}
+
+{% block content %}
+<div style="text-align:center; padding:80px;">
+
+  <lottie-player 
+    src="https://lottie.host/82615df1-56f9-4aed-9f86-e03fc7b23d40/Sp4DdQ4VxP.json"
+    background="transparent" speed="1" loop autoplay
+    style="width:220px; height:220px; margin:auto;">
+  </lottie-player>
+
+  <h2>Processing {{ method|title }} Payment...</h2>
+
+  <p>Amount: ₹{{ amount }}</p>
+
+  <meta http-equiv="refresh" content="2;url={% url 'payment_success' donation_id %}">
+  
+</div>
+{% endblock %}

@@ -1,0 +1,254 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}About Us | AI Charity{% endblock %}
+
+{% block content %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- AOS -->
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+    <!-- Lottie -->
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+    <style>
+        :root {
+            --p1: #6a11cb;
+            --p2: #2575fc;
+            --glass: rgba(255, 255, 255, 0.12);
+        }
+
+        body {
+            background: linear-gradient(135deg, #eef6ff, #ffffff);
+            overflow-x: hidden;
+        }
+
+        /* HERO */
+        .hero-about {
+            position: relative;
+            background: linear-gradient(135deg, var(--p1), var(--p2));
+            padding: 140px 20px;
+            color: #fff;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .hero-about h1 {
+            font-weight: 800;
+            font-size: 3rem;
+        }
+
+        .hero-about p {
+            opacity: .9;
+            max-width: 640px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+        }
+
+        /* Floating AI waves */
+        .wave {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            opacity: 0.4;
+        }
+
+        /* SECTION TITLES */
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #222;
+            text-align: center;
+            margin: 60px 0 20px;
+        }
+
+        /* GLASS CARDS */
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.25));
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: 0.4s;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        /* TIMELINE */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+            border-left: 3px solid var(--p1);
+        }
+
+        .timeline-item {
+            margin-bottom: 30px;
+        }
+
+        .timeline-item h5 {
+            font-weight: 700;
+        }
+
+        .timeline-bullet {
+            width: 14px;
+            height: 14px;
+            background: var(--p1);
+            border-radius: 50%;
+            position: absolute;
+            left: -8px;
+            margin-top: 6px;
+        }
+
+        /* TEAM CARDS */
+        .team-card img {
+            width: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+            height: 240px;
+        }
+
+        /* AI GLOW RING */
+        .glow-ring {
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(97, 0, 255, 0.5), transparent 70%);
+            top: -50px;
+            right: -50px;
+            z-index: -1;
+            animation: pulse 4s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HERO SECTION -->
+    <section class="hero-about" data-aos="fade-down">
+        <h1 data-aos="zoom-in">About AI Charity</h1>
+        <p data-aos="fade-up">
+            We use Artificial Intelligence to connect donors with verified charities, ensuring transparency, trust, and impact.
+        </p>
+
+        <!-- Lottie -->
+        <lottie-player src="https://assets4.lottiefiles.com/packages/lf20_w51pcehl.json"
+            background="transparent" speed="1"
+            style="width: 240px; height: 240px; margin-top: 20px;" loop autoplay>
+        </lottie-player>
+
+        <img class="wave" src="https://raw.githubusercontent.com/entelecheia/hackathon-assets/main/wave1.svg">
+    </section>
+
+    <!-- OUR MISSION -->
+    <h2 class="section-title" data-aos="fade-up">Our Mission</h2>
+    <div class="container">
+        <div class="row g-4">
+
+            <div class="col-md-4" data-aos="zoom-in">
+                <div class="glass-card">
+                    <h4>🌍 AI Matching</h4>
+                    <p>We analyze hundreds of charities and match users based on cause, location & interest — powered by intelligent algorithms.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4" data-aos="zoom-in" data-aos-delay="150">
+                <div class="glass-card">
+                    <h4>🤖 Smart Insights</h4>
+                    <p>AI detects fraud, verifies campaigns, and improves transparency so donations reach the right hands.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4" data-aos="zoom-in" data-aos-delay="300">
+                <div class="glass-card">
+                    <h4>❤️ Impact Tracking</h4>
+                    <p>Users can track live impact stats, volunteer activity, and global charity progress — powered by analytics.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JOURNEY TIMELINE -->
+    <h2 class="section-title" data-aos="fade-up">Our Journey</h2>
+    <div class="container mb-5">
+        <div class="timeline">
+
+            <div class="timeline-item" data-aos="fade-right">
+                <div class="timeline-bullet"></div>
+                <h5>2023 — Idea Born</h5>
+                <p>The concept began as a simple tool for charity search.</p>
+            </div>
+
+            <div class="timeline-item" data-aos="fade-right" data-aos-delay="150">
+                <div class="timeline-bullet"></div>
+                <h5>2024 — AI Model Added</h5>
+                <p>We introduced charity recommendation using machine learning.</p>
+            </div>
+
+            <div class="timeline-item" data-aos="fade-right" data-aos-delay="300">
+                <div class="timeline-bullet"></div>
+                <h5>2025 — Full Platform</h5>
+                <p>Donation tracking, map visualization, Lottie animations & dynamic dashboards added.</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MEET THE TEAM -->
+    <h2 class="section-title">Meet the Team</h2>
+    <div class="container">
+        <div class="row g-4">
+
+            <div class="col-md-4" data-aos="flip-left">
+                <div class="glass-card team-card">
+                    <div class="glow-ring"></div>
+                    <img src="https://cdn.pixabay.com/photo/2019/08/11/18/59/team-4393416_1280.jpg">
+                    <h4 class="mt-3">AI Engineers</h4>
+                    <p>Building the intelligence powering charity matching.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4" data-aos="flip-left" data-aos-delay="150">
+                <div class="glass-card team-card">
+                    <div class="glow-ring"></div>
+                    <img src="https://cdn.pixabay.com/photo/2016/10/11/09/49/woman-1733881_1280.jpg">
+                    <h4 class="mt-3">Design Creators</h4>
+                    <p>Crafting smooth UI/UX experiences for donors.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4" data-aos="flip-left" data-aos-delay="300">
+                <div class="glass-card team-card">
+                    <div class="glow-ring"></div>
+                    <img src="https://cdn.pixabay.com/photo/2018/02/12/10/59/handshake-3146128_1280.jpg">
+                    <h4 class="mt-3">Charity Partners</h4>
+                    <p>Working with NGOs to verify and onboard trusted campaigns.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 900, once: true });
+    </script>
+
+</body>
+
+</html>
+
+{% endblock %}

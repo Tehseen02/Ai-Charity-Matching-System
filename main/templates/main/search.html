@@ -1,0 +1,423 @@
+{% extends "main/base.html" %}
+{% load humanize %}
+
+{% block title %}Explore Charities | AI Charity{% endblock %}
+
+{% block content %}
+
+<style>
+/* === Page Base / Background (Neon Gradient + Subtle Noise) === */
+:root{
+  --glass-bg: rgba(255,255,255,0.04);
+  --glass-border: rgba(255,255,255,0.06);
+  --accent1: #6e76ff;
+  --accent2: #ff6ec4;
+  --accent3: #00ffa2;
+  --text: #e8f2ff;
+}
+
+.search-hero {
+  min-height: 40vh;
+  padding: 48px 22px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  color:var(--text);
+  position:relative;
+  overflow:hidden;
+  background: linear-gradient(120deg, #081027 0%, #0e1330 50%, #081027 100%);
+  background-size: 300% 300%;
+  animation: neonGradient 14s ease infinite;
+  border-radius: 18px;
+  margin: 28px auto;
+  max-width: 1200px;
+  box-shadow: 0 12px 60px rgba(2,6,23,0.6);
+}
+
+/* animated gradient */
+@keyframes neonGradient {
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* floating shapes */
+.hero-glow {
+  position:absolute;
+  filter: blur(86px);
+  opacity:0.35;
+  pointer-events:none;
+  z-index:0;
+}
+.hero-glow.one { width:420px; height:420px; left:-80px; top:-80px; background: linear-gradient(45deg, var(--accent1), var(--accent2)); }
+.hero-glow.two { width:340px; height:340px; right:-60px; bottom:-100px; background: linear-gradient(45deg, var(--accent2), var(--accent3)); }
+
+/* hero content */
+.search-hero h1 {
+  font-size: 40px;
+  margin: 0 0 8px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  z-index:2;
+}
+.search-hero p { margin:0; opacity:0.85; z-index:2; }
+
+/* container */
+.container {
+  max-width: 1200px;
+  margin: 18px auto 60px;
+  padding: 0 18px;
+}
+
+/* controls - glass search */
+.controls {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  justify-content:center;
+  margin-top:20px;
+  z-index:3;
+  position:relative;
+  flex-wrap:wrap;
+}
+input.search-input, select.search-select {
+  min-width: 260px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  color: var(--text);
+  outline: none;
+  box-shadow: 0 6px 26px rgba(2,6,23,0.45), inset 0 1px 0 rgba(255,255,255,0.02);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+input.search-input:focus, select.search-select:focus { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(2,6,23,0.6); }
+
+/* animated search button with glow */
+button.search-btn {
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(90deg, var(--accent1), var(--accent2));
+  color: #061422;
+  box-shadow: 0 8px 30px rgba(110,118,255,0.18), 0 0 20px rgba(255,110,196,0.08);
+  transition: transform .15s ease, box-shadow .2s ease;
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+button.search-btn:hover { transform: translateY(-4px); box-shadow: 0 14px 50px rgba(110,118,255,0.24), 0 0 30px rgba(255,110,196,0.12); }
+
+/* layout: filters + grid */
+.explore-grid {
+  display:grid;
+  grid-template-columns: 260px 1fr;
+  gap: 22px;
+  margin-top: 28px;
+}
+@media (max-width: 980px) {
+  .explore-grid { grid-template-columns: 1fr; }
+}
+
+/* filter sidebar - glass */
+.filter-panel {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(8px) saturate(120%);
+  padding: 18px;
+  border-radius: 14px;
+  color: var(--text);
+  box-shadow: 0 8px 30px rgba(2,6,23,0.55);
+  position:sticky;
+  top:22px;
+  height:fit-content;
+}
+.filter-panel h4 { margin:0 0 8px; font-size:16px; }
+.cause-chip {
+  display:inline-block;
+  padding:8px 10px;
+  margin:6px 6px 0 0;
+  border-radius:999px;
+  font-weight:700;
+  cursor:pointer;
+  background: rgba(255,255,255,0.02);
+  border:1px solid rgba(255,255,255,0.03);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.cause-chip:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+.cause-chip.active {
+  background: linear-gradient(90deg, rgba(110,118,255,0.14), rgba(255,110,196,0.08));
+  box-shadow: 0 10px 32px rgba(110,118,255,0.08);
+  border-color: rgba(110,118,255,0.28);
+}
+
+/* sort + extra */
+.filter-row { margin-top:12px; display:flex; gap:8px; align-items:center; }
+
+/* results grid */
+.results {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+  align-items:start;
+}
+
+/* card - glass + neon outlines */
+.charity-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius: 14px;
+  padding: 18px;
+  min-height: 160px;
+  position:relative;
+  overflow:hidden;
+  border: 1px solid rgba(255,255,255,0.03);
+  box-shadow: 0 12px 45px rgba(2,6,23,0.55);
+  transition: transform .28s cubic-bezier(.2,.9,.3,1), box-shadow .28s;
+  transform-origin: center;
+  will-change: transform;
+  opacity: 0;
+  transform: translateY(18px) scale(.99);
+}
+
+/* reveal animation - handled by JS */
+.charity-card.revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* neon border on hover */
+.charity-card:before{
+  content: '';
+  position:absolute;
+  left:-40%;
+  top:-40%;
+  width:180%;
+  height:180%;
+  background: radial-gradient(circle at 10% 10%, rgba(110,118,255,0.06), transparent 10%),
+              radial-gradient(circle at 90% 90%, rgba(255,110,196,0.05), transparent 10%);
+  pointer-events:none;
+  transition: opacity .4s ease;
+  opacity:0.6;
+}
+.charity-card:hover {
+  transform: translateY(-9px) scale(1.02);
+  box-shadow: 0 20px 80px rgba(2,6,23,0.7), 0 0 40px rgba(110,118,255,0.06);
+}
+
+/* card inner */
+.charity-top { display:flex; align-items:center; gap:12px; }
+.logo-placeholder {
+  width:56px; height:56px; border-radius:10px; background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.03);
+  display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--text); font-size:14px;
+  box-shadow: 0 6px 20px rgba(2,6,23,0.45);
+}
+.charity-title { font-weight:800; font-size:16px; margin:0; color:var(--text); }
+.charity-meta { margin:6px 0 0; color:rgba(230,245,255,0.85); font-size:13px; }
+
+/* small match badge */
+.match-badge {
+  display:inline-block;
+  padding:6px 8px;
+  border-radius:10px;
+  font-weight:700;
+  background: linear-gradient(90deg, rgba(0,255,162,0.12), rgba(110,118,255,0.07));
+  border:1px solid rgba(0,255,162,0.12);
+  color:var(--text);
+  font-size:12px;
+  margin-top:10px;
+}
+
+/* view button */
+.view-btn {
+  display:inline-block;
+  margin-top:12px;
+  padding:8px 12px;
+  border-radius:10px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.06);
+  color:var(--text);
+  font-weight:700;
+  text-decoration:none;
+  transition: background .2s ease, transform .15s ease;
+}
+.view-btn:hover { background: linear-gradient(90deg, rgba(110,118,255,0.12), rgba(255,110,196,0.10)); transform: translateY(-4px); }
+
+/* empty state */
+.empty-state {
+  text-align:center;
+  padding: 40px 20px;
+  color: rgba(230,245,255,0.75);
+}
+
+/* small responsive tweaks */
+@media (max-width: 720px) {
+  .search-hero { padding:28px 14px }
+  .search-hero h1 { font-size:28px; }
+  .controls { flex-direction:column; gap:10px; }
+}
+</style>
+
+<!-- HERO -->
+<section class="search-hero">
+  <div class="hero-glow one"></div>
+  <div class="hero-glow two"></div>
+
+  <div style="z-index:2; max-width:980px; padding: 0 20px;">
+    <h1>Explore & Discover Charities</h1>
+    <p>Find charities matched to your causes — animated previews, filters, and neon-ready cards.</p>
+
+    <form id="searchForm" method="GET" style="margin-top:18px;">
+      <div class="controls" role="search" aria-label="Search charities">
+        <input class="search-input" name="q" placeholder="Search charities by name or keyword..." aria-label="Search" value="{{ query|default:'' }}">
+        <select class="search-select" name="cause" aria-label="Filter by cause">
+          <option value="">All causes</option>
+          {% for c in causes %}
+            <option value="{{ c }}" {% if c == cause_filter %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="search-btn" title="Search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 21l-4.35-4.35" stroke="#061422" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10.5" cy="10.5" r="6.5" stroke="#061422" stroke-width="2" /></svg>
+          Search
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<div class="container">
+
+  <div class="explore-grid">
+
+    <!-- FILTER PANEL -->
+    <aside class="filter-panel" aria-label="Filters">
+      <h4>Filter by Causes</h4>
+      <div id="chipsWrap" style="margin-top:8px;">
+        {% for c in causes %}
+          <span class="cause-chip {% if c == cause_filter %}active{% endif %}" data-cause="{{ c }}">{{ c }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="filter-row">
+        <h4 style="margin-right:auto;">Sort</h4>
+        <select id="sortBy" style="padding:8px 10px; border-radius:10px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.03); color:var(--text);">
+          <option value="">Relevance</option>
+          <option value="name_asc">Name A → Z</option>
+        </select>
+      </div>
+
+      <div style="margin-top:12px; opacity:0.85; font-size:13px;">
+        Tip: Click a chip to filter instantly.
+      </div>
+    </aside>
+
+    <!-- RESULTS -->
+    <section class="results-wrap">
+
+      {% if charities %}
+        <div class="results" id="resultsGrid">
+          {% for c in charities %}
+            <article class="charity-card" data-id="{{ c.id }}">
+              <div class="charity-top">
+                <div class="logo-placeholder">{{ c.name|slice:":1" }}</div>
+                <div style="flex:1;">
+                  <h3 class="charity-title">{{ c.name }}</h3>
+                  <div class="charity-meta">{{ c.description|truncatechars:110 }}</div>
+                </div>
+              </div>
+
+              <div style="margin-top:12px;">
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                  <span class="match-badge">{{ c.ai_confidence|default:"80" }}%</span>
+                  <small style="opacity:0.8;">Causes: {{ c.causes|join:", " }}</small>
+                </div>
+
+                <a class="view-btn" href="{% url 'charity_detail' c.id %}">View Details →</a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <img src="https://cdn-icons-png.flaticon.com/512/4076/4076549.png" alt="No results" style="width:120px; opacity:0.8; margin-bottom:12px;">
+          <div>No charities found — try different filters or search terms.</div>
+        </div>
+      {% endif %}
+
+    </section>
+  </div>
+</div>
+
+<script>
+/* ===== Interactive behaviours: chip clicks, reveal animation, small debounced search UX ===== */
+
+(function(){
+  const chips = document.querySelectorAll('.cause-chip');
+  const searchForm = document.getElementById('searchForm');
+  const select = document.querySelector('select[name="cause"]');
+  const results = document.getElementById('resultsGrid');
+
+  // Clicking a chip sets select value and submits form
+  chips.forEach(chip => {
+    chip.addEventListener('click', function(){
+      const cause = this.dataset.cause;
+      // toggle active
+      chips.forEach(c=>c.classList.remove('active'));
+      if (select.value === cause) {
+        select.value = '';
+      } else {
+        select.value = cause;
+        this.classList.add('active');
+      }
+      // submit the form (GET)
+      searchForm.submit();
+    });
+  });
+
+  // small keyboard improvement: Enter in input submits
+  const input = document.querySelector('input.search-input');
+  if (input) {
+    input.addEventListener('keydown', function(e){
+      if (e.key === 'Escape') { this.value = ''; }
+    });
+  }
+
+  // reveal animation for cards using IntersectionObserver
+  if (results) {
+    const io = new IntersectionObserver((entries, obs) => {
+      entries.forEach(ent => {
+        if (ent.isIntersecting) {
+          ent.target.classList.add('revealed');
+          obs.unobserve(ent.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.charity-card').forEach(card => {
+      io.observe(card);
+    });
+  }
+
+  // optionally handle sort change - trivial client-side placeholder (submits)
+  const sortBy = document.getElementById('sortBy');
+  if (sortBy) {
+    sortBy.addEventListener('change', function(){
+      // create hidden input for sort key so backend can accept it if you later add handling
+      let existing = document.querySelector('input[name="sort"]');
+      if (!existing) {
+        existing = document.createElement('input');
+        existing.type = 'hidden';
+        existing.name = 'sort';
+        searchForm.appendChild(existing);
+      }
+      existing.value = this.value;
+      searchForm.submit();
+    });
+  }
+})();
+</script>
+
+{% endblock %}

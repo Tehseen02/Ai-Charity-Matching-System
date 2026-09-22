@@ -1,0 +1,197 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}Home | Charity Match{% endblock %}
+
+{% block content %}
+
+<!-- ================== LIBRARIES ================== -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.7.6/lottie.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js" defer></script>
+
+<!-- Live Chat -->
+<script defer>
+(function(){
+  var pp=document.createElement('script'), ppr=document.getElementsByTagName('script')[0];
+  pp.type='text/javascript'; pp.async=true;
+  pp.src=('https:'==document.location.protocol?'https://':'http://')+'s01.live2support.com/dashboardv2/chatwindow/';
+  ppr.parentNode.insertBefore(pp,ppr);
+})();
+</script>
+
+<!-- ================== SEO SCHEMA ================== -->
+<script type="application/ld+json">
+{
+ "@context":"https://schema.org",
+ "@type":"Organization",
+ "name":"Charity Match",
+ "url":"https://yourdomain.com",
+ "description":"A modern charity discovery and donation platform using preference-based matching",
+ "sameAs":[]
+}
+</script>
+
+<style>
+body{background:#070b24;font-family:'Poppins',sans-serif;overflow-x:hidden}
+main{position:relative}
+#particles-js{position:fixed;inset:0;z-index:-2;pointer-events:none}
+
+.blob{
+  position:absolute;width:250px;height:250px;
+  background:radial-gradient(circle,rgba(255,0,150,.6),transparent);
+  border-radius:50%;filter:blur(120px);
+  animation:blobMove 20s infinite alternate ease-in-out;
+  z-index:-1;pointer-events:none
+}
+@keyframes blobMove{
+  0%{transform:translate(0,0)}
+  50%{transform:translate(100px,-80px)}
+  100%{transform:translate(0,0)}
+}
+
+.hero{text-align:center;padding:140px 20px 100px;color:white}
+.hero h1{
+  font-size:clamp(36px,8vw,65px);font-weight:900;
+  background:linear-gradient(90deg,#ff4fa7,#7a7aff,#53e3ff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent
+}
+.hero p{font-size:22px;max-width:720px;margin:20px auto}
+.btn-main{
+  background:linear-gradient(135deg,#ff4fa7,#7b5bff,#4acaff);
+  padding:15px 35px;border-radius:50px;color:white;
+  text-decoration:none;display:inline-block
+}
+
+.section-title{
+  font-size:clamp(28px,6vw,42px);
+  text-align:center;margin-top:80px;color:white
+}
+
+.cards-container{display:flex;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.glass-card{
+  background:rgba(255,255,255,.08);
+  border-radius:18px;padding:25px;
+  max-width:320px;margin:15px;color:white;
+  border:1px solid rgba(255,255,255,.15);
+  backdrop-filter:blur(15px);
+  transition:.4s;position:relative
+}
+
+.lottie-hover{
+  width:60px;height:60px;position:absolute;
+  top:15px;right:15px;opacity:0
+}
+.glass-card:hover .lottie-hover{opacity:1}
+
+.flow-wrapper{
+  display:flex;justify-content:center;gap:60px;
+  max-width:1200px;margin:50px auto;flex-wrap:wrap
+}
+.flow-text{max-width:520px}
+.flow-visual img{
+  max-width:500px;width:100%;
+  border-radius:20px
+}
+
+.future-vision p{
+  text-align:center;max-width:900px;
+  margin:20px auto;color:white
+}
+</style>
+
+<main>
+
+<div id="particles-js"></div>
+<div class="blob" style="top:10%;left:5%"></div>
+<div class="blob" style="top:60%;left:70%"></div>
+
+<section class="hero" data-aos="fade-up">
+  <div id="lottie-hero" style="width:180px;height:180px;margin:auto"></div>
+  <h1>Connect with Causes You Care About</h1>
+  <p>Your generosity can change lives. Discover charities that align with your values.</p>
+  <a class="btn-main" href="/register/">Start Your Journey</a>
+</section>
+
+<section class="donation-flow" data-aos="fade-up">
+  <h2 class="section-title">How Your Donation Journey Works</h2>
+  <div class="flow-wrapper">
+    <div class="flow-text">
+      <h3>From Intent to Impact</h3>
+      <p>Charity Match helps you move seamlessly from choosing a cause to impact.</p>
+      <ul>
+        <li>Select causes you care about</li>
+        <li>Get matched intelligently</li>
+        <li>Donate securely</li>
+        <li>Track transparent impact</li>
+      </ul>
+    </div>
+    <div class="flow-visual">
+      <img src="{% static 'main/images/donation-flow.png' %}" alt="Donation Flow">
+    </div>
+  </div>
+</section>
+
+<section id="featured-charities">
+<h2 class="section-title">Featured Charities</h2>
+<div class="cards-container">
+
+{% if charities %}
+  {% for charity in charities|slice:":5" %}
+    <div class="glass-card" data-aos="fade-up">
+
+      {% if charity.image %}
+        <img src="{{ charity.image.url }}" alt="{{ charity.name }}" style="width:100%;border-radius:15px">
+      {% else %}
+        <img src="{% static 'main/images/default-charity.png' %}" alt="{{ charity.name }}" style="width:100%;border-radius:15px">
+      {% endif %}
+
+      <h3>{{ charity.name }}</h3>
+      <p>{{ charity.description|truncatechars:80 }}</p>
+
+      <a href="{% url 'charity_detail' charity.id %}" class="btn-main" style="padding:8px 20px;font-size:14px">
+        View
+      </a>
+
+      <div class="lottie-hover" id="lottie-hover-{{ forloop.counter }}"></div>
+
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="glass-card">No charities available.</div>
+{% endif %}
+
+</div>
+</section>
+
+<section class="future-vision" data-aos="fade-up">
+  <h2 class="section-title">Future Vision</h2>
+  <p>Charity Match is built on trust, transparency, and real-world impact.</p>
+</section>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  AOS.init({ once:true });
+
+  lottie.loadAnimation({
+    container:document.getElementById('lottie-hero'),
+    renderer:'svg',loop:true,autoplay:true,
+    path:'https://assets4.lottiefiles.com/packages/lf20_q5pk6p1k.json'
+  });
+
+  {% for charity in charities|slice:":5" %}
+  var anim{{ forloop.counter }} = lottie.loadAnimation({
+    container:document.getElementById('lottie-hover-{{ forloop.counter }}'),
+    renderer:'svg',loop:true,autoplay:false,
+    path:'https://assets10.lottiefiles.com/packages/lf20_touohxv0.json'
+  });
+  document.getElementById('lottie-hover-{{ forloop.counter }}').parentElement
+    .addEventListener('mouseenter',()=>anim{{ forloop.counter }}.play());
+  {% endfor %}
+});
+</script>
+
+{% endblock %}

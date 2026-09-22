@@ -1,0 +1,276 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}Donate | {{ charity.name }}{% endblock %}
+
+{% block content %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js" defer></script>
+
+<style>
+/* ===== Background & Card ===== */
+.donate-bg { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:48px 200px; background: linear-gradient(135deg,#eef2ff,#e6f0ff); position:relative; overflow:hidden; }
+.donate-bg::before { content:""; position:absolute; width:2200%; height:200%; background: radial-gradient(circle, rgba(124,58,237,0.1), transparent); animation: rotateBg 25s linear infinite; top:-50%; left:-50%; z-index:0; }
+@keyframes rotateBg { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+.donate-card { width:100%; max-width:6140px; background: linear-gradient(180deg, rgba(255,255,255,0.88), rgba(255,255,255,0.78)); padding:36px; border-radius:18px; box-shadow:0 30px 70px rgba(124,58,237,0.15),0 0 50px rgba(124,58,237,0.2); backdrop-filter:blur(10px); position:relative; z-index:1; transform: translateY(50px); opacity:0; transition: box-shadow 0.3s ease-in-out; }
+.donate-card.show { transform: translateY(0); opacity:1; transition: all 0.8s ease-out; }
+.donate-card:hover { box-shadow:0 35px 80px rgba(124,58,237,0.25),0 0 60px rgba(124,58,237,0.3); }
+
+/* ===== Header ===== */
+.header-row { display:flex; gap:14px; align-items:center; justify-content:center; margin-bottom:12px; }
+.logo-glow { width:56px; height:56px; border-radius:12px; display:grid; place-items:center; background: linear-gradient(135deg,#7c3aed,#6d28d9); box-shadow:0 8px 26px rgba(124,58,237,0.14); animation: pulse 2.5s infinite; transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out; }
+.logo-glow:hover { transform: scale(1.2) rotate(-10deg); box-shadow:0 16px 50px rgba(124,58,237,0.25); }
+@keyframes pulse { 0%,100%{transform:scale(1);}50%{transform:scale(1.15);} }
+.title { font-size:20px; font-weight:800; color:#6d28d9; text-align:center; }
+.subtitle { font-size:13px; color:#475569; margin-top:4px; text-align:center; }
+
+/* ===== Lottie ===== */
+.lottie-wrap lottie-player { transition: transform 0.3s ease-in-out; display:block; margin:0 auto; }
+.lottie-wrap lottie-player:hover { transform: scale(1.15) rotate(-5deg); }
+
+/* ===== Inputs & Quick Amounts ===== */
+.input-row { margin-top:10px; display:grid; gap:12px; }
+#amount,#email { width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(99,102,241,0.08); font-size:16px; text-align:center; transition: all 0.25s; }
+#amount:focus,#email:focus { border-color:#6d28d9; box-shadow:0 0 12px rgba(124,58,237,0.15); }
+
+.quick-amounts { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:6px; }
+.quick-amounts button { padding:8px 12px; border-radius:999px; border:1px solid rgba(99,102,241,0.06); background:transparent; font-weight:700; color:#6d28d9; cursor:pointer; transition: all 0.22s; }
+.quick-amounts button:hover { transform:scale(1.1); box-shadow:0 6px 20px rgba(124,58,237,0.2); }
+.quick-amounts button.active { background:linear-gradient(90deg,#6d28d9,#7c3aed); color:white; }
+
+/* ===== Payment Methods ===== */
+.methods { display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap; }
+.method-pill { display:inline-flex; gap:8px; align-items:center; padding:10px 14px; border-radius:999px; cursor:pointer; border:1px solid rgba(99,102,241,0.05); background:rgba(255,255,255,0.7); font-weight:700; color:#6d28d9; transition: all .15s; }
+.method-pill:hover { transform: scale(1.05); box-shadow:0 10px 30px rgba(124,58,237,0.12); }
+.method-pill.active { background:linear-gradient(90deg,#6d28d9,#7c3aed); color:white; box-shadow:0 18px 50px rgba(124,58,237,0.14); }
+.method-pill img { width:24px; height:24px; border-radius:6px; }
+
+/* ===== UPI Scanner ===== */
+#scannerBox { display:none; margin-top:18px; text-align:center; padding:16px; border-radius:14px; background:rgba(255,255,255,0.7); box-shadow:0 4px 18px rgba(0,0,0,0.06); font-size:14px; color:#6d28d9; }
+#scannerBox h3 { font-weight:800; margin-bottom:12px; font-size:18px; }
+#scannerBox img.qr-code { width:160px; margin-bottom:10px; border-radius:12px; box-shadow:0 6px 18px rgba(124,58,237,0.15); }
+.upi-methods { display:flex; justify-content:center; gap:12px; margin:12px 0; }
+.upi-methods img { width:36px; height:36px; border-radius:8px; cursor:pointer; transition: transform 0.2s; }
+.upi-methods img:hover { transform:scale(1.1); }
+.upi-details { margin-top:8px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.upi-details input { padding:8px 10px; border-radius:8px; border:1px solid #ccc; width:80%; text-align:center; font-size:14px; }
+.copy-btn { margin-top:6px; padding:8px 12px; border-radius:10px; border:none; font-weight:700; background:#6d28d9; color:white; cursor:pointer; position:relative; }
+.copy-btn::after { content:"Copy UPI ID"; position:absolute; top:-28px; left:50%; transform:translateX(-50%); background:#6d28d9; color:#fff; padding:2px 6px; font-size:12px; border-radius:6px; opacity:0; transition:opacity 0.2s; pointer-events:none; }
+.copy-btn:hover::after { opacity:1; }
+
+/* ===== CTA ===== */
+.cta-row { margin-top:18px; display:grid; gap:12px; }
+.donate-btn { padding:12px 16px; border-radius:12px; background:linear-gradient(90deg,#7c3aed,#4f46e5); color:white; border:none; font-weight:800; cursor:pointer; font-size:16px; transition: all 0.25s; }
+.donate-btn:hover { transform:scale(1.05); box-shadow:0 12px 30px rgba(124,58,237,0.3); }
+
+/* ===== Footer & Toast ===== */
+.card-footer { display:flex; justify-content:space-between; margin-top:12px; align-items:center; flex-wrap:wrap; }
+.back-link { color:#6d28d9; font-weight:700; text-decoration:none; }
+.toast { position:fixed; left:50%; transform:translateX(-50%) translateY(20px); top:20px; background:linear-gradient(90deg,#06b6d4,#10b981); color:white; padding:8px 14px; border-radius:10px; box-shadow:0 10px 30px rgba(16,24,40,0.12); opacity:0; pointer-events:none; transition:all .22s; z-index:9999; }
+.toast.show { opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0); }
+</style>
+
+<div class="donate-bg">
+  <div class="donate-card" id="donateCard">
+    <div class="header-row">
+      <div class="logo-glow">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 20s-6-4.35-8-6.25C1.5 11.4 3 7.5 6.5 7.5c2 0 3 1.5 5.5 4.25C15.5 9 16.5 7.5 18.5 7.5 22 7.5 23.5 11.4 20 13.75 18 15.65 12 20 12 20z" fill="#fff"/></svg>
+      </div>
+      <div>
+        <div class="title">Donate to {{ charity.name }}</div>
+        <div class="subtitle">Secure • Fast • Receipt via email</div>
+      </div>
+    </div>
+
+    <div class="lottie-wrap">
+      <lottie-player src="https://lottie.host/77a64ffc-d411-4ee6-8ef3-5911ebb3052c/z2LLoTb1v3.json" background="transparent" speed="1" style="width:138px;margin:0 auto;display:block;" loop autoplay loading="lazy"></lottie-player>
+    </div>
+
+    <form id="donateForm" novalidate>
+      {% csrf_token %}
+      <div class="input-row">
+        <input type="number" id="amount" name="amount" placeholder="Enter amount (₹)" min="1" required />
+        <input type="email" id="email" name="email" placeholder="Email (for receipt)" required />
+        <div class="quick-amounts">
+          <button type="button" data-amount="100">₹100</button>
+          <button type="button" data-amount="250">₹250</button>
+          <button type="button" data-amount="500">₹500</button>
+          <button type="button" data-amount="1000">₹1000</button>
+        </div>
+      </div>
+
+      <div class="methods" role="radiogroup">
+        <button type="button" class="method-pill" data-method="upi" aria-pressed="false"><img src="{% static 'images/UPI.jpg' %}" alt="UPI" />UPI</button>
+        <button type="button" class="method-pill" data-method="gpay" aria-pressed="false"><img src="{% static 'images/Gpay.jpg' %}" alt="GPay" /> GPay</button>
+        <button type="button" class="method-pill" data-method="phonepe" aria-pressed="false"><img src="{% static 'images/Phonepe.png' %}" alt="PhonePe" /> PhonePe</button>
+      </div>
+
+      <div id="scannerBox">
+        <h3 id="upiHeading">UPI Payment</h3>
+        <img class="qr-code" src="{% static 'images/image.png' %}" alt="UPI QR" />
+        <div>Scan the QR Code using your app</div>
+
+        <div class="upi-methods" id="upiLogos">
+          <img src="{% static 'images/Gpay.jpg' %}" alt="Google Pay" title="Google Pay" />
+          <img src="{% static 'images/Paytm.jpg' %}" alt="Paytm" title="Paytm" />
+          <img src="{% static 'images/Phonepe.png' %}" alt="PhonePe" title="PhonePe" />
+        </div>
+
+        <div class="upi-details">
+          <label>Enter UPI ID</label>
+          <input type="text" id="upiID" placeholder="e.g., user@upi" />
+        </div>
+
+        <div class="upi-details">
+          <label>Amount</label>
+          <input type="number" id="upiAmount" placeholder="Enter amount" />
+        </div>
+
+        <div class="upi-details">
+          <label>Transaction ID</label>
+          <input type="text" id="upiTransactionID" placeholder="Enter transaction ID" />
+        </div>
+
+        <button type="button" class="copy-btn" id="copyUPI" title="Click to copy UPI ID">Copy</button>
+      </div>
+
+      <input type="hidden" id="method" name="method" value="" />
+      <input type="hidden" id="charity_id" name="charity_id" value="{{ charity.id }}" />
+
+      <div class="cta-row">
+        <button type="button" class="donate-btn" id="payBtn">Pay ₹<span id="payAmount">0</span></button>
+      </div>
+    </form>
+
+    <div class="card-footer">
+      <a href="{% url 'charity_detail' charity.id %}" class="back-link">← Back</a>
+      <div style="color:#475569;font-size:13px;">Need help? <a href="/contact" style="color:#6d28d9;font-weight:700;">Contact</a></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<script>
+(function(){
+  const quickBtns=document.querySelectorAll('.quick-amounts button');
+  const methodPills=document.querySelectorAll('.method-pill');
+  const amountInput=document.getElementById('amount');
+  const emailInput=document.getElementById('email');
+  const hiddenMethod=document.getElementById('method');
+  const payBtn=document.getElementById('payBtn');
+  const payAmountSpan=document.getElementById('payAmount');
+  const toast=document.getElementById('toast');
+  const scannerBox=document.getElementById('scannerBox');
+  const copyUPI=document.getElementById('copyUPI');
+  const upiIDInput=document.getElementById('upiID');
+  const upiAmountInput=document.getElementById('upiAmount');
+  const upiTransactionInput=document.getElementById('upiTransactionID');
+  const upiHeading=document.getElementById('upiHeading');
+  const upiLogos=document.getElementById('upiLogos');
+  const donateCard=document.getElementById('donateCard');
+
+  // Animate card when visible
+  const observer=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){ donateCard.classList.add('show'); observer.unobserve(donateCard); }
+    });
+  });
+  observer.observe(donateCard);
+
+  function showToast(msg,err=false){
+    toast.textContent=msg;
+    toast.style.background=err?'linear-gradient(90deg,#ef4444,#f97316)':'linear-gradient(90deg,#06b6d4,#10b981)';
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'),3200);
+  }
+
+  function isValidEmail(email){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()); }
+
+  quickBtns.forEach(btn=>{ btn.addEventListener('click',()=>{
+    quickBtns.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    amountInput.value=btn.dataset.amount;
+    payAmountSpan.textContent=btn.dataset.amount;
+    upiAmountInput.value=btn.dataset.amount;
+  }); });
+
+  amountInput.addEventListener('input',()=>{
+    payAmountSpan.textContent=amountInput.value||'0';
+    upiAmountInput.value=amountInput.value||'';
+    quickBtns.forEach(b=>b.classList.remove('active'));
+  });
+
+  methodPills.forEach(p=>{ p.addEventListener('click',()=>{
+    methodPills.forEach(x=>{x.classList.remove('active'); x.setAttribute('aria-pressed','false');});
+    p.classList.add('active');
+    p.setAttribute('aria-pressed','true');
+    hiddenMethod.value=p.dataset.method;
+
+    if(["upi","gpay","phonepe"].includes(p.dataset.method)){
+      scannerBox.style.display="block";
+      if(p.dataset.method==="upi"){
+        upiHeading.textContent="UPI Payment";
+        upiLogos.innerHTML=`<img src="{% static 'images/Gpay.jpg' %}" alt="Google Pay" title="Google Pay" /><img src="{% static 'images/Paytm.jpg' %}" alt="Paytm" title="Paytm" /><img src="{% static 'images/Phonepe.png' %}" alt="PhonePe" title="PhonePe" />`;
+      } else if(p.dataset.method==="gpay"){
+        upiHeading.textContent="GPay Payment";
+        upiLogos.innerHTML=`<img src="{% static 'images/Gpay.jpg' %}" alt="Google Pay" title="Google Pay" />`;
+      } else if(p.dataset.method==="phonepe"){
+        upiHeading.textContent="PhonePe Payment";
+        upiLogos.innerHTML=`<img src="{% static 'images/Phonepe.png' %}" alt="PhonePe" title="PhonePe" />`;
+      }
+    } else scannerBox.style.display="none";
+  }); });
+
+  copyUPI.addEventListener('click',()=>{
+    if(upiIDInput.value){ navigator.clipboard.writeText(upiIDInput.value); showToast("UPI ID Copied!"); }
+    else showToast("Enter UPI ID first",true);
+  });
+
+  // Razorpay Integration + AJAX save + failure handling
+payBtn.addEventListener('click', ()=> {
+    const amount = parseInt(amountInput.value);
+    const email = emailInput.value.trim();
+    const method = hiddenMethod.value;
+
+    if(!amount || amount <= 0) return showToast("Enter a valid amount", true);
+    if(!email || !isValidEmail(email)) return showToast("Enter a valid email", true);
+    if(!method) return showToast("Select a payment method", true);
+
+    // Simulate payment success and save donation
+    fetch("{% url 'save_donation' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: JSON.stringify({
+            payment_id: "SIMULATED-" + Date.now(), // fake transaction id
+            amount: amount,
+            email: email,
+            method: method,
+            charity_id: "{{ charity.id }}"
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.success){
+            showToast("Donation recorded!");
+            // ✅ Redirect to success page
+            window.location.href = `/charity/payment/success/${data.donation_id}/`;
+        } else {
+            showToast("Failed to save donation", true);
+            console.error(data.error);
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        showToast("Error saving donation", true);
+    });
+});
+
+
+})();
+</script>
+{% endblock %}

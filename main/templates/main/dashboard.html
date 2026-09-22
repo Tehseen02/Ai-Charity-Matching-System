@@ -1,0 +1,387 @@
+{% extends "main/base.html" %}
+{% load humanize %}
+
+{% block title %}Dashboard | AI Charity{% endblock %}
+
+{% block content %}
+
+<style>
+/* ===== Full dashboard wrapper ===== */
+.dashboard-full {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 36px 28px;
+  font-family: 'Poppins', sans-serif;
+}
+.dashboard-inner {
+  min-height: calc(100vh - 40px);
+  position: relative;
+  background: linear-gradient(120deg, #0a0f24 0%, #0f1724 50%, #0a0f24 100%);
+  background-size: 400% 400%;
+  animation: gradientFlow 12s ease infinite;
+  padding: 36px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+}
+@keyframes gradientFlow {
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* floating blurred shapes */
+.shape { position: absolute; width: 300px; height: 300px; border-radius: 50%; filter: blur(92px); opacity: 0.45; pointer-events: none; z-index: 1; }
+.shape.left { background: #6e76ff; top: -80px; left: -80px; }
+.shape.right { background: #ff6ec4; bottom: -100px; right: -100px; }
+
+.dashboard-header { z-index: 5; position: relative; text-align: center; color: #ffffff; margin-bottom: 28px; }
+.dashboard-header h1 { font-size: 42px; margin: 0 0 6px; font-weight: 800; letter-spacing: -0.6px; }
+.dashboard-header p { margin: 0; opacity: 0.8; }
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
+  z-index: 5;
+  position: relative;
+}
+
+.card {
+  background: rgba(255,255,255,0.03);
+  border-radius: 14px;
+  padding: 26px 22px;
+  color: #e8eef8;
+  box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+  min-height: 180px;
+  transition: transform .3s ease, box-shadow .3s ease, background .3s ease;
+  position: relative;
+}
+
+/* floating Lottie logo */
+.card-logo {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 120px;
+  z-index: 10;
+  animation: floatUpDown 2.5s ease-in-out infinite alternate;
+}
+@keyframes floatUpDown {
+  0% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -12px); }
+  100% { transform: translate(-50%, 0); }
+}
+
+.summary-value { font-size: 22px; font-weight:800; margin: 8px 0; color: #ffffff; }
+.summary-meta { margin-top: 10px; opacity: 0.85; }
+
+.charity-item { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.charity-item strong { font-size: 15px; display:block; margin-bottom:4px; color:#fff; }
+.charity-item small { display:block; opacity:0.85; margin-bottom:8px; }
+
+.confidence-bar { width: 100%; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.07); overflow: hidden; }
+.confidence-fill { height: 100%; background: #00ffa2; width: 0%; transition: width 900ms cubic-bezier(.2,.8,.2,1); }
+
+.ai-paragraph, #ai-suggestion-text { 
+  background: rgba(255,255,255,0.03); 
+  padding: 14px; 
+  border-radius: 10px; 
+  margin-top: 10px; 
+  color: #dbe9ff; 
+  white-space: pre-wrap;
+  font-family: 'Poppins', sans-serif;
+}
+
+.ai-cursor {
+  display:inline-block;
+  width:2px;
+  background:#00ffa2;
+  margin-left:2px;
+  animation: blink 1s infinite;
+}
+@keyframes blink { 0%,50%,100% {opacity:1} 25%,75% {opacity:0} }
+
+.history-item { background: rgba(255,255,255,0.02); padding: 14px; border-radius: 10px; margin-bottom: 12px; color: #e6eef8; transition: background .25s; }
+.history-item:hover { background: rgba(255,255,255,0.05); }
+
+.btn-ghost { background: rgba(255,255,255,0.06); color: #fff; border-radius: 999px; padding: 10px 16px; display:inline-block; text-decoration:none; font-weight:700; transition: background .25s, transform .25s; }
+.btn-ghost:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+.btn-small { padding: 6px 10px; font-size:13px; border-radius:10px; }
+
+.sidebar-link.active { font-weight: 700; color: #ffb400; }
+.empty-state { text-align:center; opacity:0.6; margin-top:20px; }
+.empty-state img { max-width:140px; margin-bottom:12px; opacity:0.7; }
+
+@media (max-width: 768px) {
+  .dashboard-full { padding: 18px 10px; }
+  .dashboard-inner { padding: 20px; }
+  .collapse-btn { display: block; width: 100%; background: rgba(255,255,255,0.08); border: none; padding: 10px 14px; border-radius: 10px; color: #fff; font-weight:700; margin-bottom:8px; cursor:pointer; text-align:left; transition: background .25s; }
+  .collapse-btn:hover { background: rgba(255,255,255,0.12); }
+  .donation-history-content { max-height: 0; overflow: hidden; transition: max-height 0.35s ease, padding 0.35s ease; padding: 0 0; }
+  .donation-history-content.open { max-height: none; padding: 10px 0; }
+}
+
+body.dark-mode .dashboard-inner { background: linear-gradient(120deg, #071027 0%, #081426 50%, #071027 100%); }
+body.dark-mode .card { background: rgba(255,255,255,0.02); color: #cfe6ff; }
+body.dark-mode .confidence-bar { background: rgba(255,255,255,0.03); }
+body.dark-mode .btn-ghost { background: rgba(255,255,255,0.08); color: #fff; }
+body.dark-mode .collapse-btn { background: rgba(255,255,255,0.06); color: #fff; }
+</style>
+
+<button id="darkToggleBtn" style="position: fixed; top: 18px; right: 18px; z-index:99999; padding:10px 14px; border-radius:12px; background:#ffb400; border:none; font-weight:700; cursor:pointer;">🌙 Dark Mode</button>
+
+<div class="dashboard-full">
+  <div class="dashboard-inner">
+    <div class="shape left"></div>
+    <div class="shape right"></div>
+
+    <div class="dashboard-header">
+  <h1>
+    Welcome, {{ request.user.username }} 👋
+  </h1>
+  <p>Your AI-powered charity recommendations are below 👇</p>
+</div>
+
+
+    <div class="dashboard-grid">
+
+      <!-- Card 1: Donation Summary -->
+      <div class="card">
+        <div class="card-logo">
+          <lottie-player src="https://assets9.lottiefiles.com/packages/lf20_tutvdkg0.json" background="transparent" speed="1" loop autoplay></lottie-player>
+        </div>
+        <h3 style="margin-top:0; margin-bottom:8px;">Your Donation Summary</h3>
+        <div style="margin-top:8px;">
+          <div class="summary-value">₹{{ total_donated|default:"0"|intcomma }}</div>
+          <div class="summary-meta">Donated so far</div>
+        </div>
+        <div style="margin-top:14px;">
+          <div style="font-weight:700;">{{ donor.causes|length }}</div>
+          <div class="summary-meta">Supported Causes</div>
+        </div>
+      </div>
+
+
+      <!-- Card 2: Recommended Charities -->
+      <div class="card" style="overflow:auto; max-height:78vh;">
+        <h3 style="margin-top:0; margin-bottom:8px;">Recommended for You 💡</h3>
+        {% if matched_charities %}
+          {% for c in matched_charities %}
+            <div class="charity-item">
+              <strong>
+                <a href="{% url 'charity_detail' c.id %}" style="color:#fff; text-decoration:none;">{{ c.name }}</a>
+              </strong>
+              <small>Causes: {{ c.causes|join:', ' }}</small>
+              <small style="opacity:0.7;">
+  AI reason: matches your interest in {{ c.causes.0 }}
+</small>
+
+              <div style="margin-top:8px;">
+                <small style="opacity:0.85;">Match Confidence:</small>
+                <div class="confidence-bar" aria-hidden="true">
+                  <div class="confidence-fill" style="width: {{ c.ai_confidence|default:'80' }}%;" data-width="{{ c.ai_confidence|default:'80' }}%"></div>
+                </div>
+                <small style="display:block; margin-top:6px;">{{ c.ai_confidence|default:"80" }}%</small>
+              </div>
+              <div style="margin-top:10px;">
+  <a href="{% url 'donate' c.id %}" class="btn-ghost btn-small">
+    Donate Now →
+  </a>
+</div>
+
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="empty-state">
+            <img src="https://cdn-icons-png.flaticon.com/512/4076/4076549.png" alt="No donations">
+            No matches yet. Update your profile preferences.
+          </p>
+        {% endif %}
+        <div style="margin-top:12px;">
+          <a class="btn-ghost" href="{% url 'search_charities' %}" style="text-decoration:none;">View All Recommendations →</a>
+        </div>
+      </div>
+
+      <!-- Card 3: AI Insights -->
+      <div class="card">
+        <h3 style="margin-top:0; margin-bottom:8px;">AI Insights</h3>
+        <div style="display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap;">
+          <div style="flex:0 0 80px;">
+            <lottie-player src="https://assets9.lottiefiles.com/packages/lf20_tutvdkg0.json" background="transparent" speed="1" style="width:80px; height:80px;" loop autoplay></lottie-player>
+          </div>
+          <div style="flex:1; min-width:180px;">
+            <p style="margin:0 0 8px 0;">Based on your preferences, you are most aligned with:</p>
+            {% if donor.causes %}
+            <ul style="margin:6px 0 12px 18px;">
+              {% for cause in donor.causes %}
+                <li>{{ cause }}</li>
+              {% endfor %}
+            </ul>
+            {% else %}<p>No preferences selected yet.</p>{% endif %}
+            <div id="ai-long-paragraph" class="ai-paragraph">Generating insights<span class="ai-cursor"></span></div>
+            <p style="margin-top:12px; font-weight:700;">Recommended Monthly Donation:
+              <span id="ai-donation-amount">Calculating...</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: AI Suggestions -->
+      <div class="card">
+        <div class="card-logo">
+          <lottie-player src="https://assets9.lottiefiles.com/packages/lf20_tutvdkg0.json" background="transparent" speed="1" loop autoplay></lottie-player>
+        </div>
+        <h3 style="margin-top:0; margin-bottom:8px;">AI-Powered Suggestions 🤖✨</h3>
+        <div style="display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap;">
+          <div style="flex:1; min-width:180px;">
+            <p id="ai-suggestion-text">Analyzing your preferences<span class="ai-cursor"></span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5: Donation History -->
+      <div class="card">
+        <h3 style="margin-top:0; margin-bottom:8px;">Your Donation History 📜</h3>
+        <button class="collapse-btn" aria-expanded="false">
+          Toggle Donation History
+        </button>
+        <div class="donation-history-content" id="donation-history-content">
+          {% if donation_history %}
+            {% for d in donation_history %}
+              <div class="history-item">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                  <div>
+                    <div style="font-weight:700;">₹{{ d.amount|intcomma }}</div>
+                    <div style="opacity:0.8; margin-top:6px;">{{ d.charity.name }}</div>
+                    <div style="opacity:0.75; margin-top:4px; font-size:13px;">{{ d.date|date:"M d, Y" }}</div>
+                  </div>
+                  <div style="flex-shrink:0;">
+                    <a href="{% url 'download_receipt' d.id %}" class="btn-ghost btn-small" style="text-decoration:none;">Download Receipt (PDF)</a>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="empty-state">
+              <img src="https://cdn-icons-png.flaticon.com/512/4076/4076549.png" alt="No donations">
+              You haven't made any donations yet.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+  const causes = {{ donor.causes|default:"[]"|safe }};
+  const total_donated = {{ total_donated|default:"0" }};
+  let behaviorInsight = "";
+
+if (total_donated === 0) {
+  behaviorInsight = "You’re just getting started. Even a small donation can create real impact.";
+} else if (total_donated < 2000) {
+  behaviorInsight = "Great progress! Consistent donations help charities plan better.";
+} else {
+  behaviorInsight = "Amazing! You are a high-impact donor making a real difference.";
+}
+
+
+  const insightTemplates = [
+    "Based on your interest in {cause}, supporting related charities can create long-term impact.",
+    "Your focus on {cause} allows you to make a meaningful contribution to the community.",
+    "Charities aligned with {cause} can maximize your impact even with small donations.",
+    "Your dedication to {cause} suggests you are committed to making sustainable change.",
+    "By supporting {cause}, you help improve lives and strengthen communities."
+  ];
+
+  const suggestionTemplates = [
+    "Consider donating to organizations that focus on {cause} for maximum impact.",
+    "Scholarship funds, training programs, and community initiatives related to {cause} match your interests.",
+    "You may explore NGOs and projects that specialize in {cause} to create measurable outcomes.",
+    "Charities working in {cause} often welcome support like yours, making a real difference.",
+    "Aligning with {cause}-focused charities helps you achieve both personal and community goals."
+  ];
+
+  function randomChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function typePerCause(element, texts, speed=40, index=0) {
+    if(index >= texts.length) return;
+    let text = texts[index];
+    element.innerHTML = '';
+    const cursor = document.createElement('span');
+    cursor.classList.add('ai-cursor');
+    element.appendChild(cursor);
+    let charIndex = 0;
+    function typeChar() {
+      if(charIndex < text.length) {
+        element.innerHTML = text.slice(0,charIndex+1);
+        element.appendChild(cursor);
+        charIndex++;
+        setTimeout(typeChar, speed);
+      } else {
+        setTimeout(()=>typePerCause(element,texts,speed,index+1),500);
+      }
+    }
+    typeChar();
+  }
+
+  const insightTexts = causes.map(c => randomChoice(insightTemplates).replace("{cause}",c));
+  const suggestionTexts = causes.map(c => randomChoice(suggestionTemplates).replace("{cause}",c));
+
+  if(causes.length>0){
+    typePerCause(document.getElementById("ai-long-paragraph"), insightTexts);
+    setTimeout(() => {
+  document.getElementById("ai-long-paragraph").innerText += "\n\n" + behaviorInsight;
+}, 2500);
+
+    typePerCause(document.getElementById("ai-suggestion-text"), suggestionTexts);
+  } else {
+    document.getElementById("ai-long-paragraph").innerText = "Add your preferences to receive personalized AI suggestions.";
+    document.getElementById("ai-suggestion-text").innerText = "Once you select causes, AI suggestions will appear here.";
+  }
+
+  // Recommended donation
+  let recommended = 500;
+  if(total_donated > 0) recommended = Math.round(total_donated*0.15);
+  if(recommended < 300) recommended = 300;
+  document.getElementById("ai-donation-amount").innerText = "₹"+recommended;
+
+  // Confidence bars animation
+  document.querySelectorAll('.confidence-fill').forEach((el,idx)=>{
+    const width = el.getAttribute('data-width') || '80%';
+    el.style.width='0%';
+    setTimeout(()=>el.style.width=width, 80+idx*100);
+
+  });
+
+  // Donation history toggle
+  document.querySelectorAll('.collapse-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const content = document.getElementById('donation-history-content');
+      content.classList.toggle('open');
+      btn.setAttribute('aria-expanded', content.classList.contains('open'));
+    });
+  });
+
+  // Dark mode toggle
+  const darkBtn = document.getElementById('darkToggleBtn');
+  darkBtn.addEventListener('click', ()=>{
+    document.body.classList.toggle('dark-mode');
+  });
+
+});
+</script>
+
+{% endblock %}
